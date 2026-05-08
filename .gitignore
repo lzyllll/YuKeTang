@@ -1,0 +1,35 @@
+# === 隐私/凭证文件 ===
+yuketang_login_info.json
+tui_config.json
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+*.spec
+
+# === 虚拟环境 ===
+.venv/
+venv/
+ENV/
+
+# === 工具缓存 ===
+.pytest_cache/
+.runtime/
+uv.lock
+
+# === 日志 ===
+*.log
+
+# === IDE ===
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# === OS ===
+.DS_Store
+Thumbs.db

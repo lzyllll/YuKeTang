@@ -1,0 +1,40 @@
+[project]
+name = "xuetangyun"
+version = "0.1.0"
+description = "Yuketang client and Textual TUI tools"
+license = "GPL-3.0-or-later"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.32.0",
+    "pydantic>=2.8.0",
+    "textual>=0.76.0",
+    "qrcode>=7.4.2",
+    "pillow>=10.4.0",
+    "openai>=2.33.0",
+    "fonttools>=4.62.1",
+    "ddddocr>=1.6.1",
+]
+
+[project.optional-dependencies]
+qr-decode = ["opencv-python-headless>=4.10.0.84", "numpy>=1.26.0"]
+
+[dependency-groups]
+dev = ["pyinstaller>=6.16.0"]
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+# 添加构建系统配置
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+# 指定包位置
+[tool.hatch.build.targets.wheel]
+packages = ["yuketang"]
