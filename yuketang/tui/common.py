@@ -615,11 +615,27 @@ def is_multiple_choice_problem(problem: ExerciseProblem) -> bool:
     return problem.content.type == "MultipleChoice" or problem.content.problem_type in {2, 3}
 
 
-def normalize_answer_list(answer: list[str] | None, problem: ExerciseProblem) -> list[str]:
+def normalize_answer_list(answer: list[str] | str | None, problem: ExerciseProblem) -> list[str]:
     if not answer:
         return []
     option_order = {option.key: index for index, option in enumerate(problem.content.options)}
-    values = [str(item).strip() for item in answer if str(item).strip()]
+    
+    if isinstance(answer, str):
+        answer = [answer]
+
+    values = []
+    for item in answer:
+        s = str(item).strip()
+        if not s:
+            continue
+        if problem.content.type == "MultipleChoice" or problem.content.problem_type in {2, 3}:
+            import re
+            parts = re.findall(r'[A-Za-z]', s)
+            for p in parts:
+                values.append(p.upper())
+        else:
+            values.append(s)
+
     deduped = list(dict.fromkeys(values))
     return sorted(deduped, key=lambda item: option_order.get(item, 999))
 
@@ -660,7 +676,7 @@ def render_exercise_problem_detail(
         multi = is_multiple_choice_problem(problem)
         for index, option in enumerate(problem.content.options, start=1):
             checked = option.key in selected_answers
-            marker = "[x]" if checked else "[ ]"
+            marker = "[*]" if checked else "[ ]"
             if not multi:
                 marker = "(*)" if checked else "( )"
             option_text = html_to_text(option.value) or "-"
@@ -716,7 +732,7 @@ def render_exercise_all_problem_detail(
             multi = is_multiple_choice_problem(problem)
             for index, option in enumerate(problem.content.options, start=1):
                 checked = option.key in selected_answers
-                marker = "[x]" if checked else "[ ]"
+                marker = "[*]" if checked else "[ ]"
                 if not multi:
                     marker = "(*)" if checked else "( )"
                 option_text = html_to_text(option.value) or "-"

@@ -6,8 +6,14 @@ from typing import Any
 from textual import work
 from textual.widgets import Button
 from yuketang.models import ExerciseListData, ExerciseProblem, ExerciseSubmitPayload
-from yuketang.utils.decoder import build_font_mapping_with_ocr
+from yuketang.utils.decoder import OCRFontDecoder, BitmapFontDecoder, HAS_DDDDOCR
 from yuketang.utils.solver import LLMDictSolver
+
+# 全局解码器实例：根据是否带有 ddddocr 自动选择
+if HAS_DDDDOCR:
+    EXAM_FONT_DECODER = OCRFontDecoder()
+else:
+    EXAM_FONT_DECODER = BitmapFontDecoder()
 
 from .common import (
     CourseRuntime,
@@ -50,7 +56,7 @@ class WatchVideosExerciseMixin:
                     f"解析 {len(missing_chars)} 个习题混淆字符，完成后显示明文题干和选项...",
                 )
                 cached_mapping.update(
-                    build_font_mapping_with_ocr(font_url, chars_to_map=missing_chars)
+                    EXAM_FONT_DECODER.build_font_mapping(font_url, chars_to_map=missing_chars)
                 )
 
             for problem in exercise_detail.problems:
@@ -250,7 +256,7 @@ class WatchVideosExerciseMixin:
                     if missing_chars and font_url:
                         self.append_log(f"解析 {len(missing_chars)} 个混淆字符 (这可能需要长达几十秒)...")
                         try:
-                            new_mapping = build_font_mapping_with_ocr(font_url, chars_to_map=missing_chars)
+                            new_mapping = EXAM_FONT_DECODER.build_font_mapping(font_url, chars_to_map=missing_chars)
                             cached_mapping.update(new_mapping)
                         except Exception as e:
                             self.append_log(f"解析混淆字体失败: {e}", "ERROR")

@@ -26,16 +26,22 @@ uv run tui.py
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\script\build_exe.ps1
 ```
+运行打包脚本时会提示交互式选项，可选择打包：
+1. **完整版 (yuketang-tui.exe)**：带 `ddddocr` 的 OCR 解码引擎（体积较大）。
+2. **轻量版 (yuketang-tui-lite.exe)**：不含 `ddddocr`，只使用基于原生字形比对的 `BitmapFontDecoder`（打包速度快，体积较小）。
+3. **全部打包**。
 
-无控制台窗口版本：
+无控制台窗口打包方式：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\script\build_exe.ps1 -Windowed
 ```
 
-输出文件：`dist\yuketang-tui.exe`
+输出文件：`dist\` 目录下对应的 `.exe` 文件。
 
-## 字体
+## 字体混淆解析
 
-TTF 字体。当前实现采用 **ddddocr OCR** 方案：将每个字形渲染为图片后用 OCR 识别还原明文。
-首次解析时需要初始化 OCR 引擎并逐字符识别，耗时较长。可能更优的方案是对 TTF 字体文件做 hash 缓存——同一字体文件只需 OCR 一次，后续直接查表即可。
+目前的实现同时支持两种解码方案，系统会根据包内是否安装了 `ddddocr` 自动选择：
+1. **纯净位图比对 (BitmapFontDecoder) [推荐/轻量版]**：将字形按位图提取并结合 `SourceHanSansSC-VF` 这类参考字体通过 XOR 比对像素。这种方式摆脱了庞大的深度学习库依赖，准确率高且性能更好。（实现参考自 [AutoYuketang](https://github.com/MengTL4/AutoYuketang/blob/main/utils/yuketang_exam_decoder.py)）
+2. **OCR 方案 (OCRFontDecoder) [完整版]**：采用 **ddddocr**，将每个字形渲染为图片后用深度学习 OCR 识别还原明文。处理过程可能相对缓慢一些。
+程序会在检测时缓存映射供相同 `font_url` 页面重用。

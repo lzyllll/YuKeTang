@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class BaseYukeTangModel(BaseModel):
@@ -217,9 +217,23 @@ class ExerciseProblemUser(BaseYukeTangModel):
     submit_time: str | None = None
     answer: str | list[str] | None = None
     my_answer: list[str] | None = None
+    my_answers: dict[str, Any] | list[str] | Any | None = None
     is_show_explain: bool | None = None
     result_id: int | None = None
     status: int | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _normalize_answers(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            my_answer = data.get("my_answer")
+            my_answers = data.get("my_answers")
+            if not my_answer:
+                if isinstance(my_answers, dict):
+                    data["my_answer"] = [str(k) for k, v in my_answers.items() if v]
+                elif isinstance(my_answers, list):
+                    data["my_answer"] = [str(x) for x in my_answers]
+        return data
 
 
 class ExerciseProblem(BaseYukeTangModel):
